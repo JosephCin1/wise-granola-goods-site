@@ -164,7 +164,6 @@ section{padding:96px 0;}
 .tier-name{font-family:'Fraunces', serif; font-size:1.35rem; font-weight:600;}
 .tier-contents{color:var(--text-dark-dim); font-size:0.9rem; min-height:2.8em;}
 .tier-price{font-family:'Fraunces', serif; font-size:1.9rem; font-weight:700; color:var(--clay-deep); line-height:1;}
-.tier-price small{font-family:'Work Sans', sans-serif; font-size:0.8rem; color:var(--text-dark-dim); font-weight:500;}
 .tier-was{color:#9A948C; font-weight:600; font-size:1.25rem; margin-right:8px;}
 .save-pill{display:inline-block; background:var(--sage); color:#fff; font-weight:700; font-size:0.8rem; border-radius:999px; padding:3px 10px;}
 .tier-card .btn{margin-top:auto;}
