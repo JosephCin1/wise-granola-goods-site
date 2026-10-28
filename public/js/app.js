@@ -223,8 +223,8 @@ function renderShop() {
     const price = priceOf('original', sizeId);
     return productCard({
       key: `granola:${sizeId}`,
-      title: s.label,
-      subtitle: 'Granola',
+      title: `${s.label.replace(/ bag$/, '')} Granola`,
+      subtitle: 'Oats, raw honey, nuts and seeds. Pick your flavor.',
       sizeId,
       itemId: 'original',
       price,
@@ -236,12 +236,11 @@ function renderShop() {
   if (gd) {
     cards.push(productCard({
       key: 'golddust:bag8',
-      title: gd.short,
-      subtitle: `${CFG.sizes.bag8.label} · granola crumbs`,
+      title: `${CFG.sizes.bag8.label.replace(/ bag$/, '')} ${gd.short}`,
+      subtitle: 'Crunchy granola crumbs. Great on yogurt or ice cream.',
       sizeId: 'bag8',
       itemId: 'golddust',
-      price: priceOf('golddust', 'bag8'),
-      note: esc(gd.description)
+      price: priceOf('golddust', 'bag8')
     }));
   }
   $('#productGrid').innerHTML = cards.join('');
@@ -260,10 +259,11 @@ function productCard(p) {
   return `
     <div class="product-card" data-card="${p.key}" data-size="${p.sizeId}" data-item="${p.itemId}">
       <div class="product-photo">${photo(p.itemId, p.sizeId)}</div>
-      <div class="product-size">${esc(p.title)}</div>
-      <div class="product-name">${esc(p.subtitle)}</div>
-      ${p.note ? `<div class="product-name">${p.note}</div>` : ''}
-      <div class="product-price">${money(p.price)}</div>
+      <div class="product-head">
+        <div class="product-size">${esc(p.title)}</div>
+        <div class="product-price">${money(p.price)}</div>
+      </div>
+      <div class="product-desc">${esc(p.subtitle)}</div>
       ${p.select || ''}
       <div class="product-actions">
         <div class="qty-stepper">
