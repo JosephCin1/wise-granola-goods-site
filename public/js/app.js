@@ -188,9 +188,8 @@ function renderClub() {
         ${best ? '<span class="tier-flag">Biggest savings</span>' : ''}
         <div class="tier-name">${esc(t.name)}</div>
         <div class="tier-contents">${esc(tierContentsText(t, CFG.sizes))}</div>
-        <div class="tier-price">${money(t.price)} <small>/ box</small></div>
-        <div class="tier-save"><s>${money(t.regular)}</s> <span class="save-pill">${pctOff(t)}</span></div>
-        <div class="tier-math">${money(t.regular)} − ${t.percent}% (${money(t.discount)})</div>
+        <div class="tier-price"><s class="tier-was">${money(t.regular)}</s>${money(t.price)} <small>/ box</small></div>
+        <div><span class="save-pill">${pctOff(t)}</span></div>
         <div class="tier-contents">${esc(freqLabel)} · pick any flavors</div>
         <button type="button" class="btn btn-primary" data-build="${t.id}">Build this box</button>
       </div>`;
@@ -394,12 +393,12 @@ function renderHelper() {
         <div class="buy-type" role="radiogroup" aria-label="Purchase type">
           <label class="buy-opt${state.subscribe ? '' : ' selected'}">
             <input type="radio" name="buyType" value="once" ${state.subscribe ? '' : 'checked'}>
-            <span class="grow">One-time purchase</span>
+            <span class="grow"><span class="buy-name">One time</span></span>
             <span class="price">${money(regular)}</span>
           </label>
           <label class="buy-opt${state.subscribe ? ' selected' : ''}">
             <input type="radio" name="buyType" value="club" ${state.subscribe ? 'checked' : ''}>
-            <span class="grow">Wise Member <span class="save-pill">${pctOff(t)}</span><br>
+            <span class="grow"><span class="buy-name">Wise Member</span>
               <small>Unlocks Pumpkin Spice &amp; Acai${extraNote() ? ` (${extraNote()})` : ''} · cancel anytime</small></span>
             <span class="price"><span class="was">${money(regular)}</span>${money(t.price + (state.subscribe ? flavorExtra() : 0))}</span>
           </label>

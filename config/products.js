@@ -80,8 +80,8 @@ export const CLUB_TIERS = [
   { id: 'two-flavor', name: 'Two-Flavor', contents: { bag8: 2 } },
   { id: 'combo',      name: 'Combo',      contents: { bag8: 1, bag12: 1 } },
   { id: 'duo',        name: 'Duo',        contents: { bag12: 2 } },
-  { id: 'family',     name: 'Family',     contents: { bag15: 3 }, percent: 20 },
-  { id: 'pantry',     name: 'Pantry',     contents: { bag15: 4 }, percent: 25 }
+  { id: 'family',     name: 'Family',     contents: { bag15: 3 } },
+  { id: 'pantry',     name: 'Pantry',     contents: { bag15: 4 }, percent: 20 }
 ].map((t) => ({ ...t, percent: t.percent ?? CLUB_DISCOUNT_PERCENT }));
 
 // Fills in regular / discount / price from the current bag prices and percents.

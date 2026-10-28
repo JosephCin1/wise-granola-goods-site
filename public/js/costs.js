@@ -13,7 +13,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (c) => (c < 0 ? '−$' : '$') + (Math.abs(c) / 100).toFixed(2);
 const pct = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : '-');
-const PLAY_KEY = 'wgg.costs.v2';
+const PLAY_KEY = 'wgg.costs.v3';
 
 const local = {
   get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } },

@@ -53,7 +53,7 @@ export const SHIPPING = {
 // Replace them with your real numbers; the page's playground can also try other values.
 // Ingredient cost is per ounce, so it doesn't change when you change a price.
 export const COSTS = {
-  ingredientsPerOz: 45,     // oats, honey, nuts, seeds… (~30% of an $12 8 oz bag)
+  ingredientsPerOz: 74,     // oats, honey, nuts, seeds… (worked back from the old prices keeping 35–40%)
   bagEach: 40,              // pouch + label + sticker, per bag
   clubFlavorExtra: 50,      // Pumpkin Spice / Acai: extra ingredient cost per bag (pumpkin, spices, acai powder)
   packingShip: 150,         // mailer + filler, per shipped order
