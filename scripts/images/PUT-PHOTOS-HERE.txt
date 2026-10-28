@@ -1,0 +1,13 @@
+Optional: drop product photos here BEFORE running "npm run seed".
+
+Name them by product id (and optionally size id):
+  original.jpg          -> photo for every Original Honey size
+  original_bag12.jpg    -> photo for just the 12 oz bag
+  pumpkin.jpg, acai.jpg, golddust.jpg
+
+Size ids: bag6, bag8, bag12, bag15, jar8, refill8, jar15, refill15, jar32
+JPG or PNG. Square-cropped photos look best.
+
+You can also add or change photos any time in the Square Dashboard
+(Items -> pick the item -> click the image). The website picks up
+the new photo within 5 minutes.

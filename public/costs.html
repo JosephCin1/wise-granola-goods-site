@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:;">
+<title>Costs | Wise Granola Goods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/admin.css">
+<script type="module" src="/js/costs.js"></script>
+</head>
+<body class="admin">
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">Wise Granola Goods</a>
+    <a href="/admin" class="admin-tab">Orders</a>
+    <a href="/costs" class="admin-tab active" aria-current="page">Costs</a>
+    <button class="cart-btn" id="logout" hidden>Log out</button>
+  </div>
+</nav>
+
+<main class="wrap admin-main costs-page">
+  <form id="login" class="admin-login" hidden>
+    <h1>Costs</h1>
+    <p>Enter your admin password (ADMIN_PASSWORD).</p>
+    <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary btn-wide">Open costs</button>
+    <p class="form-msg" id="loginMsg"></p>
+  </form>
+
+  <div id="board" hidden>
+    <div class="admin-head">
+      <div>
+        <h1>Cost of operating</h1>
+        <p class="muted">Estimates from your cost settings: ingredients, bags, mailers, USPS labels and Square's card fee (<span id="feeText"></span>).</p>
+      </div>
+    </div>
+
+    <!-- ===== Real orders: this week + next week ===== -->
+    <section class="panel">
+      <h2>Your orders</h2>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw s1"></i>Costs</span><span><i class="sw s2"></i>Square fees</span><span><i class="sw s3"></i>Net profit</span>
+      </div>
+      <div id="weekBars" class="hbars"></div>
+      <div class="weeks" id="weeks"></div>
+    </section>
+
+    <!-- ===== Playground ===== -->
+    <section class="panel">
+      <div class="play-head">
+        <div>
+          <h2>Price playground</h2>
+          <p class="muted">Change prices and costs and the charts update as you type. Nothing here changes your website or Square. Each tab keeps its own numbers.</p>
+        </div>
+      </div>
+
+      <div class="play-modes">
+        <div class="mode-tabs" role="tablist" aria-label="What to calculate from">
+          <button type="button" role="tab" data-mode="live" aria-selected="true">From live orders</button>
+          <button type="button" role="tab" data-mode="blank" aria-selected="false">Blank, no orders</button>
+        </div>
+        <div class="play-range" id="playRange"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="reset">Reset</button>
+      </div>
+      <p class="muted small mode-note" id="modeNote"></p>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="play-charts">
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>By order type</h3>
+            <div class="seg" role="radiogroup" aria-label="Show">
+              <button type="button" role="radio" data-view="total" aria-checked="true">All orders</button>
+              <button type="button" role="radio" data-view="each" aria-checked="false">Per order</button>
+            </div>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="sw s1"></i>Costs</span><span><i class="sw s2"></i>Square fees</span><span><i class="sw s3"></i>Net profit</span>
+          </div>
+          <div id="typeBars" class="hbars"></div>
+        </div>
+        <div class="chart-card">
+          <h3>Where the money goes</h3>
+          <div id="donut" class="donut-wrap"></div>
+        </div>
+      </div>
+
+      <details class="table-view">
+        <summary>Show as a table</summary>
+        <div id="playTable"></div>
+      </details>
+
+      <div class="play-inputs">
+        <fieldset class="play-box">
+          <legend id="mixLegend">Orders</legend>
+          <div id="mixInputs"></div>
+          <div id="basketInputs"></div>
+        </fieldset>
+        <fieldset class="play-box">
+          <legend>Prices</legend>
+          <div id="priceInputs"></div>
+        </fieldset>
+        <fieldset class="play-box">
+          <legend>Costs</legend>
+          <div id="costInputs"></div>
+        </fieldset>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="chart-tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>

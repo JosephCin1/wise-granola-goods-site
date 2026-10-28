@@ -1,0 +1,5 @@
+.env
+node_modules/
+.vercel/
+# Closed days you add on the Orders page while running locally
+data/

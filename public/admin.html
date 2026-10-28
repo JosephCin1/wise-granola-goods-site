@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:;">
+<title>Orders | Wise Granola Goods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/admin.css">
+<script type="module" src="/js/admin.js"></script>
+</head>
+<body class="admin">
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">Wise Granola Goods</a>
+    <a href="/admin" class="admin-tab active" aria-current="page">Orders</a>
+    <a href="/costs" class="admin-tab">Costs</a>
+    <span class="live" id="live" hidden><span class="dot"></span> Live · <span id="updated">-</span></span>
+    <button class="cart-btn" id="logout" hidden>Log out</button>
+  </div>
+</nav>
+
+<main class="wrap admin-main">
+  <form id="login" class="admin-login">
+    <h1>Orders</h1>
+    <p>Enter your admin password (ADMIN_PASSWORD).</p>
+    <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary btn-wide">Open orders</button>
+    <p class="form-msg" id="loginMsg"></p>
+  </form>
+
+  <div id="board" hidden>
+    <div class="admin-head">
+      <h1>Orders</h1>
+      <div class="filters">
+        <label>Placed <select class="select" id="placedFilter"></select></label>
+        <label>Pickup / ship date <select class="select" id="dateFilter"></select></label>
+        <label>Market <select class="select" id="marketFilter"></select></label>
+      </div>
+    </div>
+    <p class="env-note" id="envNote"></p>
+
+    <!-- ===== Add an order (phone, text, walk-up) ===== -->
+    <details class="panel" id="addOrderPanel">
+      <summary><h2>+ Add an order</h2><span class="muted">Phone, text or walk-up orders, saved in Square like website orders</span></summary>
+      <form id="addOrder" class="add-order" novalidate>
+        <div class="field-row">
+          <div class="field"><label for="aoName">Name</label><input id="aoName" required autocomplete="off"></div>
+          <div class="field"><label for="aoPhone">Phone <span class="opt">(optional)</span></label><input id="aoPhone" type="tel" autocomplete="off"></div>
+        </div>
+        <div class="field"><label for="aoEmail">Email <span class="opt">(optional, needed for receipts later)</span></label><input id="aoEmail" type="email" autocomplete="off"></div>
+        <div class="field-row">
+          <div class="field"><label for="aoMarket">Market</label><select class="select" id="aoMarket"></select></div>
+          <div class="field"><label for="aoDate">Pickup date</label><select class="select" id="aoDate"></select></div>
+        </div>
+        <label class="checkbox-row" id="aoLateRow" hidden><input type="checkbox" id="aoLate"> <span>Allow after deadline (this week's bake is already planned, so only if you can fill it)</span></label>
+
+        <div class="field"><label>Items</label>
+          <div id="aoItems"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="aoAddItem">+ Add another item</button>
+        </div>
+
+        <fieldset class="ao-pay">
+          <legend>Payment</legend>
+          <label class="checkbox-row"><input type="radio" name="aoPay" value="pickup" checked> <span>Pay at pickup</span></label>
+          <label class="checkbox-row"><input type="radio" name="aoPay" value="cash"> <span>Paid cash already</span></label>
+          <label class="checkbox-row"><input type="radio" name="aoPay" value="other"> <span>Paid another way</span>
+            <input class="select ao-via" id="aoVia" placeholder="Venmo, Zelle…" maxlength="50"></label>
+        </fieldset>
+        <div class="field"><label for="aoNote">Note <span class="opt">(optional)</span></label><input id="aoNote" maxlength="150" placeholder="e.g. Called in, wants extra crunchy"></div>
+
+        <div class="ao-foot">
+          <span class="ao-total" id="aoTotal">$0</span>
+          <button class="btn btn-primary" id="aoSubmit">Add order</button>
+        </div>
+        <p class="form-msg" id="aoMsg" role="alert"></p>
+      </form>
+    </details>
+
+    <!-- ===== Prices (website + Square) ===== -->
+    <details class="panel" id="pricesPanel">
+      <summary><h2>Prices</h2><span class="muted">Change bag prices, member discounts and shipping on the website and in Square together</span></summary>
+      <div id="pricesBody"><p class="muted">Loading prices…</p></div>
+    </details>
+
+    <!-- ===== Closed days ===== -->
+    <section class="panel">
+      <h2>Closed days &amp; weeks <span class="count">holidays, vacations, weeks you're not at the market</span></h2>
+      <p class="muted" id="storageNote"></p>
+      <p class="muted">Pick one day, or a "To" date to close every market day in between. Customers can't choose those dates, and the website shows when you're away.</p>
+      <form id="addClosure" class="closure-form" novalidate>
+        <label>From <input class="select" type="date" id="clDate" required></label>
+        <label>To <span class="opt">(optional)</span> <input class="select" type="date" id="clTo"></label>
+        <button type="button" class="btn btn-ghost btn-sm" id="clWeek">Whole week</button>
+        <label>Market <select class="select" id="clMarket"></select></label>
+        <label class="grow">Reason <input class="select" id="clReason" maxlength="60" placeholder="e.g. Thanksgiving, Vacation"></label>
+        <button class="btn btn-dark btn-sm" id="clSubmit">Close</button>
+      </form>
+      <p class="form-msg" id="clMsg" role="alert"></p>
+      <div id="closures"></div>
+    </section>
+
+    <section class="panel">
+      <h2>What to bake &amp; pack</h2>
+      <div id="totals"></div>
+    </section>
+
+    <section class="panel">
+      <div class="orders-head">
+        <h2>Orders <span class="count" id="orderCount"></span></h2>
+        <label class="sort-pick">Sort
+          <select class="select" id="sortOrder">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+      </div>
+      <div class="show-chips" id="showChips" role="radiogroup" aria-label="Show"></div>
+      <div id="orders"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Wise Member boxes <span class="count" id="boxCount"></span></h2>
+      <p class="muted">Boxes in the same batch as the orders above (billed on the Monday that week's orders close), with each member's flavors. Pick "Newest 100, any time" to see every upcoming box.</p>
+      <div id="clubBoxes"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Wise Members <span class="count" id="memberCount"></span></h2>
+      <div id="members"></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

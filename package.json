@@ -1,0 +1,13 @@
+{
+  "name": "wise-granola-goods",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Wise Granola Goods — market pickup ordering and Pickup Club, powered by Square",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "locations": "node --env-file=.env scripts/locations.js",
+    "seed": "node --env-file=.env scripts/seed-catalog.js"
+  }
+}

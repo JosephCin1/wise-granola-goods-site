@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--
+  Content Security Policy — required by Square's Web Payments SDK.
+  Base list from Square's CSP guide, plus Google Fonts and the wallet/ACH providers.
+  If a payment button doesn't show, open the browser console (F12): a "Refused to load"
+  message names the domain to add here.
+-->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' https://sandbox.web.squarecdn.com https://web.squarecdn.com https://pay.google.com https://kit.cash.app https://cdn.plaid.com;
+  frame-src 'self' https://sandbox.web.squarecdn.com https://web.squarecdn.com https://pay.google.com https://*.cash.app https://cdn.plaid.com https://*.plaid.com;
+  connect-src 'self' https://sandbox.web.squarecdn.com https://web.squarecdn.com https://pci-connect.squareupsandbox.com https://pci-connect.squareup.com https://o160250.ingest.sentry.io https://pay.google.com https://*.cash.app https://*.plaid.com;
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://sandbox.web.squarecdn.com https://web.squarecdn.com;
+  font-src 'self' https://fonts.gstatic.com https://square-fonts-production-f.squarecdn.com https://d1g145x70srn7h.cloudfront.net;
+  img-src 'self' data: https:;
+">
+<title>Wise Granola Goods | Slow-baked, honey-sweetened granola</title>
+<meta name="description" content="Small-batch, honey-sweetened granola from San Diego. Order by Monday 6 AM. Baked Wednesday, picked up Thursday or Friday at the market, or shipped to your door Thursday morning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+
+<a class="skip-link" href="#shop">Skip to the shop</a>
+
+<!-- ======================= NAV ======================= -->
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2c-2 3-2 5-2 5s-4 1-4 6a6 6 0 0 0 12 0c0-5-4-6-4-6s0-2-2-5z"/></svg>
+      Wise Granola Goods
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#how">How ordering works</a></li>
+      <li><a href="#market">Markets</a></li>
+      <li><a href="#club">Wise Members</a></li>
+      <li><a href="#shop">Shop</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <button class="cart-btn" id="navCartBtn" aria-label="Open your bag">
+      Bag <span class="cart-count" id="navCartCount">0</span>
+    </button>
+  </div>
+  <div class="deadline-bar" id="deadlineBar" role="status"></div>
+</nav>
+
+<!-- ======================= HERO ======================= -->
+<header class="hero" id="top">
+  <div class="wrap hero-inner">
+    <div>
+      <div class="hero-eyebrow"><span class="dot" aria-hidden="true"></span>Small-batch · San Diego</div>
+      <h1>Granola baked slow,<br>sweetened with honey,<br>nothing hiding in it.</h1>
+      <p class="lede">Baked fresh every week, only for the people who ordered it. Order by <strong>Monday 6 AM</strong>, we bake on Wednesday, and it's yours by Thursday: at the market or shipped to your door.</p>
+      <div class="hero-ctas">
+        <a href="#shop" class="btn btn-primary">Order for this week</a>
+        <a href="#club" class="btn btn-outline">Become a Wise Member &amp; save</a>
+      </div>
+    </div>
+    <div class="hero-media">
+      <img class="hero-photo" src="/img/hero-jar.jpg" alt="A glass jar filled with golden granola, with a wooden spoon beside it" width="1100" height="1375" fetchpriority="high">
+      <img class="hero-photo-small" src="/img/bowl-blueberry.jpg" alt="" width="900" height="600" loading="lazy">
+      <div class="hero-chip"><strong>Fresh every week</strong><span>Baked Wednesday, never sitting on a shelf</span></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <ul class="hero-facts">
+      <li><strong>Raw honey</strong><span>no syrups or refined sugar</span></li>
+      <li><strong>Organic oats</strong><span>non-GMO ingredients</span></li>
+      <li><strong>Ships Thursday</strong><span>or pick up at the market</span></li>
+    </ul>
+  </div>
+</header>
+
+<!-- ======================= HOW ORDERING WORKS ======================= -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>How ordering works</h2>
+      <p>We only bake what's been ordered, so every bag is fresh. That's why orders close every <strong>Monday at 6:00 AM (California time)</strong>.</p>
+    </div>
+    <ol class="timeline">
+      <li>
+        <span class="tl-day">Before Mon 6 AM</span>
+        <strong>You order</strong>
+        <span>Pick your granola, then a market pickup day or shipping. You can change your order until the deadline.</span>
+      </li>
+      <li>
+        <span class="tl-day">Monday</span>
+        <strong>We shop</strong>
+        <span>We buy ingredients for exactly what was ordered that week.</span>
+      </li>
+      <li>
+        <span class="tl-day">Wednesday</span>
+        <strong>We bake</strong>
+        <span>Slow-toasted, cooled and packed by hand.</span>
+      </li>
+      <li>
+        <span class="tl-day">Thu · Fri</span>
+        <strong>Ship or pick up</strong>
+        <span>Shipped orders go out Thursday morning. Market pickup is Thursday or Friday, 3–7 PM.</span>
+      </li>
+    </ol>
+    <p class="how-note" id="howNote"></p>
+  </div>
+</section>
+
+<!-- ======================= MARKETS ======================= -->
+<section class="market" id="market">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Where to pick up</h2>
+      <p>Choose a market when you check out, or pick "Ship to me" and we'll mail it Thursday morning.</p>
+    </div>
+    <div class="away-notice" id="awayNotice" role="note" hidden></div>
+    <div class="market-grid" id="marketGrid"></div>
+  </div>
+</section>
+
+<!-- ======================= PICKUP CLUB ======================= -->
+<section class="subscribe" id="club">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Wise Members</h2>
+      <p id="clubLead">Get the same box every 2 weeks or every month, pay less than buying bags one at a time, and unlock our limited flavors: Pumpkin Spice and Acai.</p>
+    </div>
+    <div class="freq-switch" role="radiogroup" aria-label="How often" id="clubFreq"></div>
+    <div class="tier-grid" id="tierGrid"></div>
+    <p class="club-fine">Same price every box, charged automatically to your saved card on the Monday of each box week, so there's no need to reorder. Pick it up at the market or have it shipped. Cancel anytime.</p>
+  </div>
+</section>
+
+<!-- ======================= SHOP ======================= -->
+<section class="shop" id="shop">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Shop the granola</h2>
+      <p>Bags can be ordered online for market pickup. Glass jars and refills are sold in person at the market only.</p>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+
+    <div class="limited-callout">
+      <div>
+        <span class="lock-badge">🔒 Members only</span>
+        <h3>Pumpkin Spice &amp; Acai</h3>
+        <p id="limitedText">Our limited-time flavors are for Wise Members. Choose them for any bag in your Wise Member box.</p>
+      </div>
+      <a href="#club" class="btn btn-dark">See Wise Member boxes</a>
+    </div>
+
+    <h3 class="subhead">At the market only</h3>
+    <p class="subhead-note">To avoid mix-ups with glass, jars and refills are bought in person. Bring your clean jar back for a refill.</p>
+    <div class="market-only-grid" id="marketOnlyGrid"></div>
+  </div>
+</section>
+
+<!-- ======================= CHECKOUT ======================= -->
+<section class="checkout" id="checkout" hidden>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="checkoutTitle">Checkout</h2>
+      <p id="checkoutLead">A few quick steps and you're done.</p>
+    </div>
+
+    <div class="checkout-grid">
+      <form class="checkout-form" id="checkoutForm" novalidate>
+
+        <fieldset class="step">
+          <legend><span class="step-num">1</span> <span id="marketLegend">Pickup or shipping?</span></legend>
+          <div class="choice-list" id="marketChoices"></div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">2</span> <span id="dateLegend">Pick your pickup date</span></legend>
+          <p class="step-help" id="calendarHelp">Choose a market first.</p>
+          <div class="calendar" id="calendar"></div>
+          <p class="picked-date" id="pickedDate" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">3</span> Your details</legend>
+          <div class="field"><label for="cName">Full name</label><input id="cName" autocomplete="name" required></div>
+          <div class="field-row">
+            <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="cPhone">Phone <span class="opt">(optional)</span></label><input id="cPhone" type="tel" autocomplete="tel"></div>
+          </div>
+          <div class="ship-fields" id="shipFields" hidden>
+            <div class="field"><label for="aLine1">Street address</label><input id="aLine1" autocomplete="shipping address-line1"></div>
+            <div class="field"><label for="aLine2">Apt, suite, unit <span class="opt">(optional)</span></label><input id="aLine2" autocomplete="shipping address-line2"></div>
+            <div class="field-row field-row-3">
+              <div class="field"><label for="aCity">City</label><input id="aCity" autocomplete="shipping address-level2"></div>
+              <div class="field"><label for="aState">State</label><select class="select" id="aState" autocomplete="shipping address-level1"></select></div>
+              <div class="field"><label for="aZip">ZIP</label><input id="aZip" inputmode="numeric" autocomplete="shipping postal-code" maxlength="10"></div>
+            </div>
+            <p class="step-help">We ship within the US only.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">4</span> Payment</legend>
+          <div class="policy">
+            <strong id="policyTitle">Pickup policy</strong>
+            <p id="policyText"></p>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="acceptPickup"> <span id="acceptPickupText">I understand the 2-week pickup policy.</span></label>
+          <label class="checkbox-row" id="autoRenewRow" hidden><input type="checkbox" id="acceptAutoRenew"> <span id="autoRenewText"></span></label>
+
+          <div id="paymentArea"></div>
+          <div class="form-msg" id="checkoutMsg" role="alert"></div>
+          <button type="submit" class="btn btn-primary btn-wide" id="placeBtn">Place order</button>
+          <p class="step-help pay-hint" id="payHint" aria-live="polite"></p>
+          <p class="sandbox-note" id="sandboxNote" hidden>Test mode: use card <code>4111 1111 1111 1111</code>, any future date, CVV <code>111</code>, any ZIP. No real money moves.</p>
+        </fieldset>
+      </form>
+
+      <aside class="checkout-summary" id="checkoutSummary" aria-label="Order summary"></aside>
+    </div>
+
+    <div class="quick-add" id="quickAdd" aria-label="Add more to your order"></div>
+
+    <div class="receipt-wrap" id="receiptWrap" hidden>
+      <div class="receipt" id="receipt"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ABOUT ======================= -->
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>What's actually in the bag</h2>
+      <p>We started Wise Granola Goods because most granola on the shelf is dessert wearing a health-food label. Ours isn't.</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-copy">
+        <p>Every batch starts with organic rolled oats, a slow oven, and raw honey instead of syrup or refined sugar. We fold in real nuts and seeds, toast it low so the oats keep their bite, and pack it while it's still warm from the tray.</p>
+        <p>No canola oil, no soy lecithin, no "natural flavor" standing in for actual ingredients. If it's on the label, it's because it's in the bowl, and every ingredient is non-GMO, sourced from growers we can name.</p>
+        <p>It's granola built to be eaten by the handful, not rationed like a treat.</p>
+      </div>
+      <div class="about-photos">
+        <img src="/img/about-bowl.jpg" alt="Hands holding a bowl of yogurt topped with granola and plums" width="1000" height="1250" loading="lazy">
+        <img src="/img/spoon-almonds.jpg" alt="" width="800" height="1200" loading="lazy">
+      </div>
+    </div>
+    <div class="badges">
+        <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v18M7 8c0-3 5-3 5 0s5 3 5 0M7 16c0-3 5-3 5 0s5 3 5 0"/></svg><span>Certified organic oats</span></div>
+        <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9 12l2 2 4-4"/></svg><span>Non-GMO ingredients</span></div>
+        <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2c-2 3-2 5-2 5s-4 1-4 6a6 6 0 0 0 12 0c0-5-4-6-4-6s0-2-2-5z"/></svg><span>Sweetened with raw honey</span></div>
+        <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg><span>Small batches, hand-packed</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PHOTO BAND ======================= -->
+<section class="photo-band" aria-label="Granola photos">
+  <div class="band-track">
+    <img src="/img/granola-closeup.jpg" alt="Close-up of granola with almonds, pumpkin seeds and coconut" loading="lazy">
+    <img src="/img/bowl-yogurt.jpg" alt="A bowl of granola over yogurt" loading="lazy">
+    <img src="/img/bowl-acai.jpg" alt="A breakfast bowl with granola, banana and strawberries" loading="lazy">
+    <img src="/img/breakfast-table.jpg" alt="A table of breakfast bowls topped with granola" loading="lazy">
+  </div>
+</section>
+
+<section class="ceo" id="ceo">
+  <div class="wrap">
+    <div class="ceo-grid">
+      <div class="ceo-portrait" aria-hidden="true">
+        <svg viewBox="0 0 100 100" width="120" height="120"><circle cx="50" cy="38" r="20" fill="#2B1B0F"/><path d="M14 92c4-22 18-32 36-32s32 10 36 32z" fill="#2B1B0F"/></svg>
+      </div>
+      <div>
+        <p class="ceo-quote">"We read the ingredient list on every bag we ever bought before starting this, and got tired of not recognizing half of it. So we made the granola we actually wanted to eat."</p>
+        <div class="ceo-name">Founder &amp; CEO, Wise Granola Goods</div>
+        <div class="ceo-title">Started in a San Diego kitchen, still small-batched by hand today.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= POLICIES ======================= -->
+<section class="policies" id="policies">
+  <div class="wrap">
+    <div class="section-head"><h2>Good to know</h2></div>
+    <div class="policy-grid" id="policyGrid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <div class="footer-brand">Wise Granola Goods</div>
+      <p class="footer-blurb">Small-batch, honey-sweetened granola. Organic oats, non-GMO ingredients, nothing you can't pronounce.</p>
+    </div>
+    <div>
+      <div class="footer-head">Contact</div>
+      <p><a href="mailto:hello@wisegranolagoods.com">hello@wisegranolagoods.com</a><br>San Diego, California</p>
+    </div>
+  </div>
+  <div class="wrap copyline">© <span id="year"></span> Wise Granola Goods. All rights reserved.</div>
+</footer>
+
+<!-- ======================= CART DRAWER ======================= -->
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Your bag" aria-hidden="true" tabindex="-1">
+  <div class="drawer-head">
+    <h2>Your bag</h2>
+    <button class="icon-btn" id="drawerClose" aria-label="Close bag">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div id="clubHelper"></div>
+    <div id="drawerLines"></div>
+    <div id="drawerAddons"></div>
+  </div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>

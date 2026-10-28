@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<!-- Same Content Security Policy as index.html (Square's card form is used here too). -->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' https://sandbox.web.squarecdn.com https://web.squarecdn.com;
+  frame-src 'self' https://sandbox.web.squarecdn.com https://web.squarecdn.com;
+  connect-src 'self' https://sandbox.web.squarecdn.com https://web.squarecdn.com https://pci-connect.squareupsandbox.com https://pci-connect.squareup.com https://o160250.ingest.sentry.io;
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://sandbox.web.squarecdn.com https://web.squarecdn.com;
+  font-src 'self' https://fonts.gstatic.com https://square-fonts-production-f.squarecdn.com https://d1g145x70srn7h.cloudfront.net;
+  img-src 'self' data: https:;
+">
+<title>Change my order | Wise Granola Goods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<script type="module" src="/js/order.js"></script>
+</head>
+<body class="manage">
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2c-2 3-2 5-2 5s-4 1-4 6a6 6 0 0 0 12 0c0-5-4-6-4-6s0-2-2-5z"/></svg>
+      Wise Granola Goods
+    </a>
+    <a href="/#shop" class="cart-btn">Shop</a>
+  </div>
+</nav>
+
+<main class="wrap manage-main">
+  <!-- Step 1: find the order -->
+  <form class="manage-find" id="findForm" novalidate>
+    <h1>Change my order</h1>
+    <p>Enter the order code from your confirmation and the email you ordered with. You can change or cancel until the Monday 6 AM deadline.</p>
+    <div class="field"><label for="fRef">Order code</label><input id="fRef" placeholder="WEB-ABC123" autocomplete="off" autocapitalize="characters"></div>
+    <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email"></div>
+    <div class="form-msg" id="findMsg" role="alert"></div>
+    <button class="btn btn-primary btn-wide" id="findBtn">Find my order</button>
+  </form>
+
+  <!-- Step 2: change it -->
+  <div id="editor" hidden>
+    <div class="manage-head">
+      <div>
+        <h1 id="eTitle">Order</h1>
+        <p class="manage-status" id="eStatus"></p>
+      </div>
+      <button type="button" class="link-btn" id="otherOrder">Look up another order</button>
+    </div>
+    <p class="form-msg" id="lockedMsg"></p>
+
+    <div class="checkout-grid">
+      <form class="checkout-form" id="editForm" novalidate>
+        <fieldset class="step">
+          <legend><span class="step-num">1</span> Your bags</legend>
+          <div id="eLines"></div>
+          <div class="manage-add" id="eAdd"></div>
+          <p class="step-help" id="itemsHelp"></p>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num">2</span> Pickup or shipping</legend>
+          <div class="choice-list" id="ePlaces"></div>
+          <div class="field">
+            <label for="eDate" id="eDateLabel">Date</label>
+            <select class="select" id="eDate"></select>
+          </div>
+          <p class="step-help" id="placeHelp"></p>
+        </fieldset>
+
+        <fieldset class="step" id="eShipStep" hidden>
+          <legend><span class="step-num">3</span> Shipping address</legend>
+          <div class="field"><label for="aLine1">Street address</label><input id="aLine1" autocomplete="shipping address-line1"></div>
+          <div class="field"><label for="aLine2">Apt, suite, unit <span class="opt">(optional)</span></label><input id="aLine2" autocomplete="shipping address-line2"></div>
+          <div class="field-row field-row-3">
+            <div class="field"><label for="aCity">City</label><input id="aCity" autocomplete="shipping address-level2"></div>
+            <div class="field"><label for="aState">State</label><select class="select" id="aState" autocomplete="shipping address-level1"></select></div>
+            <div class="field"><label for="aZip">ZIP</label><input id="aZip" inputmode="numeric" autocomplete="shipping postal-code" maxlength="10"></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="step">
+          <legend><span class="step-num" id="saveNum">3</span> Save</legend>
+          <div class="field"><label for="ePhone">Phone <span class="opt">(optional)</span></label><input id="ePhone" type="tel" autocomplete="tel"></div>
+          <div class="manage-diff" id="eDiff" aria-live="polite"></div>
+          <div id="paymentArea"></div>
+          <p class="sandbox-note" id="sandboxNote" hidden>Test mode: use card <code>4111 1111 1111 1111</code>, any future date, CVV <code>111</code>, any ZIP.</p>
+          <div class="form-msg" id="editMsg" role="alert"></div>
+          <button type="submit" class="btn btn-primary btn-wide" id="saveBtn">Save changes</button>
+          <button type="button" class="btn btn-ghost btn-wide manage-cancel" id="cancelBtn">Cancel this order</button>
+        </fieldset>
+      </form>
+
+      <aside class="checkout-summary" id="eSummary" aria-label="Order summary"></aside>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
