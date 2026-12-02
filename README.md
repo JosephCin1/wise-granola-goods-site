@@ -32,6 +32,7 @@ and Square payments. Sandbox = fake money only.
 | `api/closures.js` + `lib/closures.js` | **Closed days** (holidays) you add live on the Orders page |
 | `public/js/admin-prices.js` + `api/admin-prices.js` + `lib/prices.js` | Orders page → **Prices**: change bag prices, Club discounts and shipping. Updates Square first (product prices edited in place; Wise Member boxes get new plans because Square can't edit a plan's price), then the website. Existing Wise Members keep their price unless you tick "move existing members" (active members switch at their next charge; members whose first charge hasn't happened get a new subscription with the same card and start date). Saved prices sit on top of `config/products.js`, so they need storage like closed days (Upstash on Vercel) |
 | `public/costs.html` + `public/js/costs.js` | Owner **Costs** page (`/costs`): this week's and next week's orders with estimated costs, Square fees and profit, plus a price playground with charts. Cost estimates live in `COSTS` in `config/business.js` — replace them with your real numbers |
+| `public/js/preorder-addon.js` | **Preorder mode (until January 2027).** Turns every buy/checkout button into "Coming soon", adds the "Reserve your batch" section and a one-time popup, and sends signups to a Google Sheet. See [Preorders](#preorders-until-january-2027) |
 | `lib/store.js` | Where live settings are saved (Upstash Redis online, a file on your computer) |
 | `lib/orders.js` | Creates/updates pickup and shipping orders in Square, holds and charges payments |
 
@@ -385,6 +386,109 @@ environment variable in Vercel, click **Redeploy** for it to take effect.
 
 Vercel's free Hobby plan is for personal, non-commercial projects — fine for
 testing. Before taking real orders, upgrade to Pro or move hosts.
+
+## Preorders (until January 2027)
+
+Ordering is paused until the January release. While preorder mode is on, the
+site collects a free preorder list instead of taking orders.
+
+**What's wired up**
+
+- `public/js/preorder-addon.js` is loaded by one line near the end of
+  `public/index.html`:
+  ```html
+  <script src="/js/preorder-addon.js" defer></script>
+  ```
+- The **"Reserve your batch"** section appears right below the hero, in the
+  `<div id="wgg-preorder"></div>` slot in `index.html`.
+- Every shop button (Add to bag, Build this box, member box buttons, add-ons,
+  Checkout, Place order) reads **Coming soon**. Clicking one opens the preorder
+  popup instead of checkout. That includes a bag a customer saved before
+  preorders started.
+- New visitors see a popup after 5 seconds, or when they move the mouse to
+  leave. It shows once and then stays away for 7 days. It never shows again
+  after someone signs up.
+- The `Content-Security-Policy` in `index.html` allows `script.google.com` and
+  `script.googleusercontent.com` in `connect-src`. Keep those, or signups get
+  blocked.
+
+**Turning ordering back on in January:** delete the `<script src="/js/preorder-addon.js">`
+line from `public/index.html`, then commit and push. Buttons and checkout work
+exactly as before. The empty `wgg-preorder` slot does nothing and can stay or go.
+
+### Fine-tuning
+
+Everything is in the `CONFIG` block at the top of `public/js/preorder-addon.js`:
+
+| Want to… | Change |
+|---|---|
+| A buy button didn't switch | add its selector to `buySelectors`, or add `data-buy` to the button |
+| A button switched that shouldn't have | add `data-wgg-ignore` to it |
+| Change the launch month | `launchLabel` |
+| Turn off the popup / section | `showPopup: false` / `showSection: false` |
+| Change popup timing | `popupDelayMs`, `popupOnExitIntent`, `popupSnoozeDays` |
+| Change colors | `colors: { ... }` (fonts already match the site) |
+| Hide the live counter until the list is bigger | `showCounterMin` (default 10) |
+| Open the popup from your own button | `<button onclick="WGGPreorder.open()">Preorder</button>` |
+
+### The Google Sheet backend
+
+Signups go to a Google Apps Script web app (`appsScriptUrl` in `CONFIG`). The
+script (`signup-backend.gs`) lives in Google, not in this repo. To set it up
+again or move it to a new sheet:
+
+1. Go to sheets.google.com and create a blank sheet named **WGG Preorders**.
+2. Open **Extensions → Apps Script**. Delete the sample code and paste in all of
+   `signup-backend.gs`.
+3. On the `ADMIN_KEY` line, put your own long phrase. Save (Ctrl+S).
+4. Pick **setup** in the function dropdown, click **Run** and approve the
+   permissions. A `Signups` tab appears.
+5. Click **Deploy → New deployment**, then the gear icon → **Web app**. Set
+   Execute as: **Me** and Who has access: **Anyone**. Click **Deploy** and copy
+   the URL that ends in `/exec`.
+6. Paste that URL into `appsScriptUrl` in `public/js/preorder-addon.js`, then
+   commit and push.
+7. Sign up on the site with a real email. A row should appear in the sheet
+   within a couple of seconds.
+
+> ⚠️ If you change the Apps Script code later, go to **Deploy → Manage
+> deployments → ✏️ Edit → Version: New version → Deploy**. Otherwise the old
+> code keeps running.
+
+### Tracking signups
+
+- **Google Sheet:** each signup is a row with time, email, bags, pickup, ZIP,
+  newsletter yes/no, note and where the visitor came from.
+- **Preorder tracker (`admin.html` from the preorder kit):** shows totals,
+  today's count, newsletter opt-in rate, signups per day, top sources, bag
+  demand, the pickup split and requests, plus CSV export. Open it from your
+  computer and paste in the `/exec` URL and your `ADMIN_KEY`. **Don't put it in
+  `public/`.** There's no reason to publish it, and it would replace the
+  Orders page, which is also named `admin.html`.
+- **Popup or section:** if the link had no UTM tags, `utm_medium` is set to
+  `popup` or `section`, so the tracker can tell them apart.
+- **Live counter:** "X neighbors already on the list" appears once the list
+  reaches `showCounterMin`.
+- **Analytics:** if you add Google Analytics 4, Plausible or a Meta Pixel, a
+  `preorder_signup` event fires on its own.
+
+Add UTM tags to every link you share, and the tracker groups signups by them:
+```
+yoursite.com/?utm_source=instagram&utm_medium=bio
+yoursite.com/?utm_source=market&utm_medium=qr          ← QR code on the booth sign
+yoursite.com/?utm_source=tiktok&utm_campaign=jan-teaser
+```
+The "Copy link for a friend" button after signup tags its link with
+`utm_source=friend`, so you can see word-of-mouth signups too.
+
+### Sending the newsletter and launch email
+
+1. In the preorder tracker, click **Newsletter CSV** (people who opted in) or
+   **Export CSV** (everyone on the preorder list).
+2. Import the CSV into **Square Marketing**, Mailchimp or a similar service.
+   These add the unsubscribe links the law requires on marketing emails.
+3. Send the newsletter only to people with `newsletter = yes`. Everyone on the
+   list can get the launch email, since that's what they signed up for.
 
 ## Going live with real payments (later)
 
