@@ -1204,7 +1204,8 @@ const REVEAL = [
   ['.how-note, .away-notice, .freq-switch, .club-fine, .limited-callout, .subhead, .subhead-note', ''],
   ['.about-copy', 'reveal-left'],
   ['.about-photos img', 'reveal-right'],
-  ['.ceo-grid', '']
+  ['.ceo-grid', ''],
+  ['.founder-step, .founder-value, .founder-quote', '']
 ];
 
 function setupReveal() {

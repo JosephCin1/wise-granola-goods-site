@@ -478,8 +478,6 @@ yoursite.com/?utm_source=instagram&utm_medium=bio
 yoursite.com/?utm_source=market&utm_medium=qr          ← QR code on the booth sign
 yoursite.com/?utm_source=tiktok&utm_campaign=jan-teaser
 ```
-The "Copy link for a friend" button after signup tags its link with
-`utm_source=friend`, so you can see word-of-mouth signups too.
 
 ### Sending the newsletter and launch email
 

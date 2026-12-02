@@ -253,16 +253,8 @@
         '<h3>' + (res.duplicate ? 'Updated' : 'You\'re on the list') + name + '!</h3>' +
         '<p>' + (res.duplicate ? 'We already had you, so we\'ve updated your details.' : 'We\'ll email you the full unveil in ' + esc(CONFIG.launchLabel) + '.') +
         (data.newsletter ? ' You\'re also subscribed to the newsletter.' : '') + '</p>' +
-        '<button class="wgg-btn" type="button" data-wgg-share>Copy link for a friend</button>' +
       '</div>';
     card.querySelector('.wgg-success').focus();
-    card.querySelector('[data-wgg-share]').addEventListener('click', function (ev) {
-      var url = location.origin + location.pathname + '?utm_source=friend&utm_medium=share';
-      var b = ev.currentTarget;
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Copied ✓'; }, function () { b.textContent = url; });
-      else b.textContent = url;
-      track('share_click');
-    });
   }
 
   /* ==========================================================================
