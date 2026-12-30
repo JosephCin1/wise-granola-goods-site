@@ -7,6 +7,8 @@ import * as S from './schedule.js';
 import { analyzeCart, tierContentsText } from './club.js';
 import { createPaymentForm } from './payments.js';
 import { shippingFee, toFreeShipping, shipDay, SHIP_ID, US_STATES, addressText, weeksFor, arrivalText, arrivalRange } from './shipping.js';
+import { prepayBoxes, renewalStartDate, consentParts, consentPlain, textFingerprint } from './terms.js';
+import { initNewsletterPrompt, joinNewsletter, alreadyJoined } from './newsletter.js';
 
 // ---------- tiny helpers ----------
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -33,6 +35,7 @@ const state = {
 let paymentForm = null;
 let paymentKey = '';
 let submitting = false;
+let nlPrompt = null;      // newsletter card (newsletter.js)
 
 function save() {
   store.set('wgg.cart', state.cart);
@@ -212,7 +215,7 @@ function buildBox(tierId) {
 // SHOP
 // =====================================================================
 function renderShop() {
-  const onlineSizes = Object.entries(CFG.sizes).filter(([, s]) => s.online && s.container === 'bag');
+  const onlineSizes = Object.entries(CFG.sizes).filter(([id, s]) => s.online && s.container === 'bag' && item('original').sizes.includes(id));
   const flavorOptions = (sizeId) => CFG.items
     .filter((i) => i.boxEligible !== false && i.sizes.includes(sizeId))
     .map((i) => i.subscriberOnly
@@ -442,7 +445,7 @@ function renderHelper() {
               <button type="button" class="btn btn-sage btn-sm" data-add-missing="${s.tier.id}">Add</button>
             </div>`;
         }).join('')}
-        ${a.extras.length ? '<div class="helper-text">Gold Dust and 6.2 oz bags are one-time add-ons and aren\'t part of Wise Member boxes.</div>' : ''}
+        ${a.extras.length ? '<div class="helper-text">Gold Dust is a one-time add-on and isn\'t part of Wise Member boxes.</div>' : ''}
       </div>`;
     return;
   }
@@ -450,7 +453,7 @@ function renderHelper() {
   el.innerHTML = a.totalBags ? `
     <div class="helper">
       <div class="helper-title">One-time order</div>
-      <div class="helper-text">This bag doesn't match a Wise Member box. Our biggest box is the Pantry (4 × 15 oz). You can still check out one time.</div>
+      <div class="helper-text">This bag doesn't match a Wise Member box. Our biggest box is the Pantry (4 × 12 oz). You can still check out one time.</div>
     </div>` : '';
 }
 
@@ -640,6 +643,7 @@ async function refreshConfig() {
 
 function openCheckout() {
   if (!state.cart.length) return;
+  if (nlPrompt) nlPrompt.hideForNow();
   refreshConfig();
   $('#checkout').hidden = false;
   $('#receiptWrap').hidden = true;
@@ -654,6 +658,75 @@ function isClub() { return Boolean(clubTier()); }
 const clubShipFee = (t) => (shipOn() ? shippingFee(t.price, CFG.shipping) : 0);
 function shipFee() { const t = clubTier(); return isShip() ? (t ? clubShipFee(t) : shippingFee(cartSubtotal(), CFG.shipping)) : 0; }
 function checkoutTotal() { const t = clubTier(); return (t ? t.price + flavorExtra() : cartSubtotal()) + shipFee(); }
+// Charged at checkout: a membership's prepaid boxes (MEMBERSHIP in config/business.js), or the order total.
+const prepayCount = () => prepayBoxes(CFG.membership, state.frequency);
+function todayTotal() { return isClub() ? checkoutTotal() * prepayCount() : checkoutTotal(); }
+const manageLink = () => window.location.origin + (CFG.membership.manageUrl || '/manage');
+function termsOpts(t) {
+  const freq = CFG.frequencies.find((f) => f.id === state.frequency);
+  return {
+    membership: CFG.membership, tierName: t.name, frequencyId: freq.id, frequencyLabel: freq.label,
+    boxPriceCents: checkoutTotal(), firstPickupDate: state.date, email: CFG.business.email,
+    manageUrl: manageLink(), shipping: isShip() && shipFee() > 0
+  };
+}
+// The membership terms box: today's charge, what renews, and the wording the
+// customer ticks (the server builds the same text and saves it).
+function renderTerms(t) {
+  const freq = CFG.frequencies.find((f) => f.id === state.frequency);
+  const n = prepayCount();
+  const renews = state.date ? renewalStartDate(CFG.membership, freq.id, state.date) : null;
+  const first = state.date ? S.formatDate(state.date, { weekday: 'short', month: 'short', day: 'numeric' }) : (isShip() ? 'your first ship date' : 'your first pickup');
+  $('#prepaySummary').innerHTML = `
+    <div class="prepay-line"><span>Today: first ${esc(String(CFG.membership.minCommitMonths))} months (${n} box${n === 1 ? '' : 'es'} × ${money(checkoutTotal())})</span><span>${money(todayTotal())}</span></div>
+    <div class="prepay-line"><span>Then ${esc(freq.label.toLowerCase())}, until you cancel${renews ? ` (from ${esc(S.formatDate(renews, { month: 'short', day: 'numeric' }))})` : ''}</span><span>${money(checkoutTotal())} / box</span></div>
+    <div class="prepay-line"><span>${isShip() ? 'First ship date' : 'First pickup'}</span><span>${esc(first)}</span></div>`;
+  const box = $('#acceptAutoRenew');
+  if (!state.date) {
+    $('#autoRenewText').innerHTML = `<em>Pick your first ${isShip() ? 'ship' : 'pickup'} date to see your membership terms.</em>`;
+    box.disabled = true; box.checked = false;
+    return;
+  }
+  const fp = textFingerprint(consentPlain(termsOpts(t)));
+  if ($('#autoRenewText').dataset.fp !== fp) box.checked = false; // wording changed: tick again
+  box.disabled = false;
+  $('#autoRenewText').dataset.fp = fp;
+  $('#autoRenewText').innerHTML = consentParts(termsOpts(t)).map((x) => x.strong ? `<strong>${esc(x.text)}</strong>` : esc(x.text)).join('');
+}
+// First-batch banner (LAUNCH in config/business.js), shown until that week starts.
+function renderLaunchNote() {
+  const el = $('#launchNote');
+  if (!el) return;
+  const text = CFG.launch && CFG.launch.note;
+  el.hidden = !(text && S.beforeFirstBatch());
+  el.textContent = text || '';
+}
+// Navore Market card in the markets section (NAVORE in config/business.js).
+function renderNavore() {
+  const el = $('#navoreCard');
+  const nv = CFG.navore;
+  if (!el) return;
+  if (!nv || !nv.enabled) { el.innerHTML = ''; return; }
+  const live = nv.status === 'live' && nv.url;
+  el.innerHTML = live ? `
+    <div class="navore-card">
+      <div class="market-day">Online · pickup hubs</div>
+      <div class="market-name">Find us on Navore Market</div>
+      <p>Add Wise Granola to your Navore order and pick it up at a Navore hub${nv.hubNote ? `, like ${esc(nv.hubNote)}` : ''}.</p>
+      <a class="btn btn-dark btn-sm" href="${esc(nv.url)}" target="_blank" rel="noopener">Shop on Navore →</a>
+    </div>` : `
+    <div class="navore-card soon">
+      <div class="market-day">Coming soon</div>
+      <div class="market-name">Navore Market</div>
+      <p>We're joining Navore, San Diego's online farmers market, so you'll be able to add Wise Granola to your Navore order and pick it up at a Navore hub.</p>
+    </div>`;
+}
+// Thank-you screen: offer the newsletter if they didn't tick it at checkout.
+function newsletterOffer(customer) {
+  if (!CFG.newsletter || !CFG.newsletter.enabled || alreadyJoined() || !customer || !customer.email) return '';
+  return `<div class="nl-inline" id="nlInline"><p>Want new flavors and market days in your inbox?</p>
+    <button type="button" class="btn btn-sage btn-sm" id="nlJoin" data-email="${esc(customer.email)}" data-name="${esc(customer.name)}">Join the newsletter</button></div>`;
+}
 // "Family, Pantry" — Wise Member boxes that ship free.
 const freeShipBoxes = () => CFG.tiers.filter((x) => !clubShipFee(x)).map((x) => x.name).join(', ');
 
@@ -668,7 +741,7 @@ function renderCheckout() {
   const ship = isShip();
   $('#checkoutTitle').textContent = club ? `Become a Wise Member: ${t.name} box` : 'Checkout';
   $('#checkoutLead').textContent = club
-    ? `Pick it up at the market${shipOn() ? ' or have it shipped' : ''}. Your card is saved and charged ${money(checkoutTotal())} automatically on the Monday of each box week, so there's no need to reorder.`
+    ? `Pick it up at the market${shipOn() ? ' or have it shipped' : ''}. Your first ${CFG.membership.minCommitMonths} months are paid today; after that your saved card is charged ${money(checkoutTotal())} a box automatically until you cancel, so there's no need to reorder.`
     : shipOn() ? 'Pick market pickup or shipping, then pay. You can change your order until the Monday deadline.' : 'Pick your market and pickup day, then pay.';
 
   // 1. markets (+ shipping)
@@ -701,13 +774,8 @@ function renderCheckout() {
       `After ${hold} weeks, unclaimed granola is discarded and the order is not refunded.` + changes;
   $('#acceptPickupText').textContent = ship ? 'I understand the shipping policy.' : `I understand the ${hold}-week pickup policy.`;
   $('#autoRenewRow').hidden = !club;
-  if (club) {
-    const freq = CFG.frequencies.find((f) => f.id === state.frequency);
-    const start = state.date ? S.formatDate(S.bakeMondayFor(state.date), { weekday: 'short', month: 'short', day: 'numeric' }) : 'the Monday of your first box week';
-    $('#autoRenewText').textContent =
-      `I agree that Wise Granola Goods will save my card and charge it ${money(checkoutTotal())}${ship && shipFee() ? ' (including shipping)' : ''} ${freq.label.toLowerCase()}, starting ${start}, until I cancel. ` +
-      `I can cancel anytime by emailing ${CFG.business.email}.`;
-  }
+  if (club) renderTerms(clubTier());
+  $('#newsletterRow').hidden = !(CFG.newsletter && CFG.newsletter.enabled) || alreadyJoined();
   $('#placeBtn').textContent = payLabel();
   $('#sandboxNote').hidden = CFG.square.environment !== 'sandbox';
   renderPayHint();
@@ -717,7 +785,7 @@ function renderCheckout() {
   setupPayment();
 }
 
-const payLabel = () => (isClub() ? `Join: ${money(checkoutTotal())} per box` : `Pay ${money(checkoutTotal())}`);
+const payLabel = () => (isClub() ? `Join & pay ${money(todayTotal())} today` : `Pay ${money(checkoutTotal())}`);
 
 // Under the pay button: when the card is actually charged.
 function renderPayHint() {
@@ -894,7 +962,8 @@ function renderSummary() {
       <div class="summary-line save"><span>${esc(clubDiscountLabel(t))}</span><span>−${money(t.discount)}</span></div>
       ${flavorExtra() ? `<div class="summary-line"><span>${esc(extraLabel())}</span><span>+${money(flavorExtra())}</span></div>` : ''}` : ''}
     ${ship ? `<div class="summary-line"><span>Shipping</span><span>${fee ? money(fee) : 'Free'}</span></div>` : ''}
-    <div class="summary-line total"><span>${t ? `Per box, ${esc(freq.label.toLowerCase())}` : 'Total'}</span><span>${money(checkoutTotal())}</span></div>
+    <div class="summary-line ${t ? '' : 'total'}"><span>${t ? `Per box, ${esc(freq.label.toLowerCase())}` : 'Total'}</span><span>${money(checkoutTotal())}</span></div>
+    ${t ? `<div class="summary-line total"><span>Today: first ${esc(String(CFG.membership.minCommitMonths))} months (${prepayCount()} boxes)</span><span>${money(todayTotal())}</span></div>` : ''}
     ${t ? `<p class="summary-math">${money(t.regular)} − ${t.percent}% (${money(t.discount)}) = ${money(t.price)}${flavorExtra() ? ` + ${money(flavorExtra())} flavors` : ''}${ship ? ` + ${fee ? money(fee) : 'free'} shipping` : ''} = <b>${money(checkoutTotal())}</b> every box</p>` : ''}
     ${ship && fee ? (t ? (freeShipBoxes() ? `<p class="free-ship">${esc(freeShipBoxes())} boxes ship free.</p>` : '') : freeShipHtml(cartSubtotal())) : ''}
     <div class="summary-pickup">
@@ -962,7 +1031,7 @@ async function drawPayment() {
   const methods = isClub() ? ['card'] : CFG.features.paymentMethods;
   const key = methods.join(',');
   // Already drawn: a bag change only updates the amount — the form isn't rebuilt.
-  if (paymentForm && key === paymentKey && area.childElementCount) { paymentForm.setAmount(checkoutTotal()); return; }
+  if (paymentForm && key === paymentKey && area.childElementCount) { paymentForm.setAmount(todayTotal()); return; }
   // Square's form only loads once delivery, date, details and policy are all filled in.
   if (!validate(false)) {
     if (paymentForm) { await paymentForm.destroy(); paymentForm = null; paymentKey = ''; }
@@ -979,7 +1048,7 @@ async function drawPayment() {
     paymentForm = await createPaymentForm({
       square: CFG.square,
       methods,
-      amountCents: checkoutTotal(),
+      amountCents: todayTotal(),
       container: area,
       canStart: () => validate(true),
       getBuyerName: () => $('#cName').value.trim(),
@@ -1008,7 +1077,7 @@ function validate(show = true) {
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#cEmail').value.trim())) problem = 'Please enter a valid email.';
   else if (isShip() && addressProblem(readAddress())) problem = addressProblem(readAddress());
   else if (!$('#acceptPickup').checked) problem = `Please agree to the ${isShip() ? 'shipping' : 'pickup'} policy.`;
-  else if (isClub() && !$('#acceptAutoRenew').checked) problem = 'Please agree to the membership billing terms.';
+  else if (isClub() && !$('#acceptAutoRenew').checked) problem = 'Please tick the box to agree to the membership terms.';
   else if (hasLockedFlavor() && !isClub()) problem = 'Pumpkin Spice and Acai are for Wise Member boxes only.';
   else if (!S.isPickupDateAllowed(place(), state.date, new Date(), weeksFor(place(), CFG.business), closures())) {
     problem = 'That date just closed (orders close Monday 6 AM PT). Please pick another date.';
@@ -1060,9 +1129,11 @@ async function submit(sourceId, method) {
     method
   };
   const url = t ? '/api/subscribe' : '/api/order';
+  const joinNl = !$('#newsletterRow').hidden && $('#joinNewsletter').checked;
   const body = t
-    ? { ...common, tierId: t.id, frequency: state.frequency, box: state.cart, acceptAutoRenew: $('#acceptAutoRenew').checked }
-    : { ...common, cart: state.cart, payMode: 'online' };
+    ? { ...common, tierId: t.id, frequency: state.frequency, box: state.cart, acceptAutoRenew: $('#acceptAutoRenew').checked,
+        termsFingerprint: textFingerprint(consentPlain(termsOpts(t))), joinNewsletter: joinNl }
+    : { ...common, cart: state.cart, payMode: 'online', joinNewsletter: joinNl };
 
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -1070,7 +1141,8 @@ async function submit(sourceId, method) {
     if (!res.ok) throw new Error((data.error || 'Something went wrong. Please try again.') + (data.detail && data.detail !== data.error ? ` (${data.detail})` : ''));
     store.set('wgg.customer', customer);
     if (ship) store.set('wgg.address', readAddress());
-    showReceipt(data, Boolean(t));
+    if (joinNl) { try { localStorage.setItem('wgg.newsletter', 'joined'); } catch { /* ignore */ } }
+    showReceipt(data, Boolean(t), customer);
     state.cart = [];
     state.subscribe = false;
     save();
@@ -1093,7 +1165,7 @@ const PAY_TEXT = {
   PAY_AT_PICKUP: 'Pay in person at pickup'
 };
 
-function showReceipt(data, club) {
+function showReceipt(data, club, customer) {
   $('.checkout-grid').hidden = true;
   $('#quickAdd').hidden = true;
   $('#receiptWrap').hidden = false;
@@ -1112,7 +1184,8 @@ function showReceipt(data, club) {
       ${data.extra ? `<div class="receipt-row"><span>Pumpkin Spice / Acai bags</span><span>+${money(data.extra)}</span></div>` : ''}
       ${shipped ? `<div class="receipt-row"><span>Shipping</span><span>${data.shipping ? money(data.shipping) : 'Free'}</span></div>` : ''}
       <div class="receipt-row"><span><b>Price</b></span><span><b>${money(data.price)} per box</b></span></div>
-      <div class="receipt-row"><span>First charge</span><span>${esc(S.formatDate(data.firstCharge))}</span></div>
+      <div class="receipt-row"><span><b>Paid today</b></span><span><b>${money(data.prepaidTotal)}</b> (${esc(String(data.prepaidBoxes))} boxes)</span></div>
+      <div class="receipt-row"><span>Automatic charges start</span><span>${esc(S.formatDate(data.renewalStart))}</span></div>
       <div class="receipt-row"><span>Card</span><span>${esc(data.card)}</span></div>
       <hr class="receipt-rule">
       ${shipped ? `
@@ -1120,12 +1193,16 @@ function showReceipt(data, club) {
         <p class="sub">${esc(d.arrival)} by ${esc(d.carrier)}, depending on distance from San Diego.</p>
         <div class="receipt-row"><span>Ship to</span><span>${esc(d.name)}<br>${esc(d.address)}</span></div>
         <hr class="receipt-rule">
-        <p class="sub">To change your address, or change or cancel your box, email ${esc(CFG.business.email)}.</p>` : `
+        <p class="sub">To change your address or box, email ${esc(CFG.business.email)}.</p>` : `
         <div class="receipt-row"><span>First pickup</span><span>${esc(d.window)}</span></div>
         <div class="receipt-row"><span>Market</span><span>${esc(d.market)}</span></div>
         <p class="sub">${esc(d.address)}</p>
         <hr class="receipt-rule">
-        <p class="sub">Not picked up within ${hold} weeks? It's discarded and not refunded. To change or cancel your box, email ${esc(CFG.business.email)}.</p>`}
+        <p class="sub">Not picked up within ${hold} weeks? It's discarded and not refunded. To change your box, email ${esc(CFG.business.email)}.</p>`}
+      <p class="sub">Cancel anytime at <a href="${esc(data.manageUrl)}">${esc(data.manageUrl)}</a>. Cancel before ${esc(data.refundDeadline)} for a full refund of today's payment; after that your prepaid boxes are still made and nothing more is charged.</p>
+      <p class="sub">${data.emailSent ? 'We\'ve emailed you these terms.' : 'Please print or save this page. It has your membership terms.'}</p>
+      <div class="receipt-terms"><strong>The terms you agreed to:</strong> ${esc(data.termsText)}</div>
+      ${newsletterOffer(customer)}
       ${actions}`;
   } else {
     const o = data.order;
@@ -1154,6 +1231,7 @@ function showReceipt(data, club) {
       <p class="receipt-manage"><a class="btn btn-ghost btn-sm" href="${esc(data.manageUrl)}">Change my order</a></p>
       <p class="sub">You can change or cancel until ${esc(S.formatCutoff(o.deadline))}. Keep your order code <b>${esc(o.reference)}</b>. You'll need it with your email.</p>
       ${data.receiptUrl ? `<p class="sub"><a href="${esc(data.receiptUrl)}" target="_blank" rel="noopener">View your Square receipt</a></p>` : ''}
+      ${newsletterOffer(customer)}
       ${actions}`;
   }
   $('#receiptWrap').scrollIntoView({ behavior: 'smooth' });
@@ -1182,7 +1260,7 @@ function renderPolicies() {
       ? ['Shipping', `Pick any Thursday up to ${sh.weeksAhead} weeks ahead. That's the day it ships, by ${sh.carrier}. It arrives ${arrivalRange(sh)} later, depending on distance from San Diego. US only. ${money(sh.fee)} shipping, free on orders of ${money(sh.freeOver)} or more.`]
       : ['Pickup only', 'Online orders are picked up at the market you choose.'],
     ['Jars & refills at the market', 'Glass jars and refills are sold in person only, to avoid mix-ups. Bring your clean jar back for a refill. Online orders are bags only.'],
-    ['Wise Members', `Wise Member boxes are the same price every time, charged automatically to your saved card on the Monday of each box week. Pick up Thursday or Friday${shipOn() ? `, or have it shipped Thursday (${money(CFG.shipping.fee)} per box; ${freeShipBoxes() || 'larger'} boxes ship free)` : ''}. Cancel anytime.`]
+    ['Wise Members', `Your first ${CFG.membership.minCommitMonths} months are paid when you join; after that your box renews automatically at the same price until you cancel online. Pick up Thursday or Friday${shipOn() ? `, or have it shipped Thursday (${money(CFG.shipping.fee)} per box; ${freeShipBoxes() || 'larger'} boxes ship free)` : ''}. Cancel anytime.`]
   ];
   $('#policyGrid').innerHTML = cards.map(([h, p]) => `<div class="policy-card"><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
 }
@@ -1256,6 +1334,10 @@ async function init() {
     return;
   }
 
+  // First batch (no earlier weeks can be picked) — before anything is drawn.
+  S.setFirstBatchMonday(CFG.launch && CFG.launch.firstBatchMonday);
+  renderLaunchNote();
+
   // restore
   state.cart = store.get('wgg.cart', []).filter((l) => item(l.itemId) && CFG.sizes[l.sizeId] && CFG.sizes[l.sizeId].online && item(l.itemId).sizes.includes(l.sizeId));
   const sub = store.get('wgg.sub', {});
@@ -1276,8 +1358,10 @@ async function init() {
   renderClub();
   renderShop();
   renderPolicies();
+  renderNavore();
   renderAllCart();
   setupReveal();
+  nlPrompt = initNewsletterPrompt(CFG.newsletter, () => !$('#checkout').hidden || $('#drawer').classList.contains('open'));
   setInterval(refreshConfig, 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshConfig(); });
 
@@ -1288,7 +1372,7 @@ async function init() {
     if (b) { state.clubView = b.dataset.freq; renderClub(); }
   });
   $('#tierGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-build]'); if (b) buildBox(b.dataset.build); });
-  $('#navCartBtn').addEventListener('click', openDrawer);
+  $('#navCartBtn').addEventListener('click', () => { if (nlPrompt) nlPrompt.hideForNow(); openDrawer(); });
   $('#drawerClose').addEventListener('click', closeDrawer);
   $('#drawerBackdrop').addEventListener('click', closeDrawer);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
@@ -1334,6 +1418,13 @@ async function init() {
     }
     if (e.target.closest('#editBag')) openDrawer();
     if (e.target.closest('#printReceipt')) printReceipt();
+    const nlBtn = e.target.closest('#nlJoin');
+    if (nlBtn) {
+      nlBtn.disabled = true;
+      joinNewsletter(nlBtn.dataset.email, 'thank-you', nlBtn.dataset.name)
+        .then(() => { $('#nlInline').innerHTML = '<p>You\'re on the list. Thanks!</p>'; })
+        .catch((err) => { nlBtn.disabled = false; toast(err.message); });
+    }
     if (e.target.closest('#newOrder')) {
       $('#checkout').hidden = true;
       $('#shop').scrollIntoView({ behavior: 'smooth' });

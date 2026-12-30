@@ -64,7 +64,18 @@ export function todayInLA(now = new Date()) {
   return ymd(p.y, p.m, p.d);
 }
 
-// The next Monday 6:00 AM (California) that is still in the future.
+// First batch: no orders for weeks before this Monday (LAUNCH in config/business.js).
+// The server sets it in lib/validate.js; the browser sets it from /api/config.
+let FIRST_BATCH_MONDAY = '';
+export function setFirstBatchMonday(dateStr) {
+  FIRST_BATCH_MONDAY = typeof dateStr === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateStr) && weekdayOf(dateStr) === CUTOFF.weekday ? dateStr : '';
+}
+export function beforeFirstBatch(now = new Date()) {
+  return Boolean(FIRST_BATCH_MONDAY) && todayInLA(now) < FIRST_BATCH_MONDAY;
+}
+
+// The next Monday 6:00 AM (California) that is still in the future —
+// never earlier than the first batch's Monday.
 export function nextCutoff(now = new Date()) {
   const today = todayInLA(now);
   const daysToMonday = (CUTOFF.weekday - weekdayOf(today) + 7) % 7;
@@ -72,6 +83,10 @@ export function nextCutoff(now = new Date()) {
   let at = zonedTimeToDate(monday, CUTOFF.hour, CUTOFF.minute);
   if (at <= now) {
     monday = addDays(monday, 7);
+    at = zonedTimeToDate(monday, CUTOFF.hour, CUTOFF.minute);
+  }
+  if (FIRST_BATCH_MONDAY && monday < FIRST_BATCH_MONDAY) {
+    monday = FIRST_BATCH_MONDAY;
     at = zonedTimeToDate(monday, CUTOFF.hour, CUTOFF.minute);
   }
   return { monday, at };

@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/additions.css">
 <script type="module" src="/js/founder.js"></script>
 <script type="module" src="/js/app.js"></script>
 </head>
@@ -52,6 +53,7 @@
       Bag <span class="cart-count" id="navCartCount">0</span>
     </button>
   </div>
+  <div class="launch-note" id="launchNote" hidden></div>
   <div class="deadline-bar" id="deadlineBar" role="status"></div>
 </nav>
 
@@ -82,8 +84,6 @@
   </div>
 </header>
 
-<!-- Preorder sign-up section goes here (filled by js/preorder-addon.js; empty if the add-on is removed) -->
-<div id="wgg-preorder"></div>
 
 <!-- ======================= HOW ORDERING WORKS ======================= -->
 <section class="how" id="how">
@@ -127,6 +127,7 @@
     </div>
     <div class="away-notice" id="awayNotice" role="note" hidden></div>
     <div class="market-grid" id="marketGrid"></div>
+    <div class="navore-wrap" id="navoreCard"></div>
   </div>
 </section>
 
@@ -139,7 +140,7 @@
     </div>
     <div class="freq-switch" role="radiogroup" aria-label="How often" id="clubFreq"></div>
     <div class="tier-grid" id="tierGrid"></div>
-    <p class="club-fine">Same price every box, charged automatically to your saved card on the Monday of each box week, so there's no need to reorder. Pick it up at the market or have it shipped. Cancel anytime.</p>
+    <p class="club-fine">Your first 2 months are paid when you join. After that, your box renews automatically at the same member price until you cancel, so there's no need to reorder. Pick it up at the market or have it shipped. Cancel anytime online.</p>
   </div>
 </section>
 
@@ -216,7 +217,11 @@
             <p id="policyText"></p>
           </div>
           <label class="checkbox-row"><input type="checkbox" id="acceptPickup"> <span id="acceptPickupText">I understand the 2-week pickup policy.</span></label>
-          <label class="checkbox-row" id="autoRenewRow" hidden><input type="checkbox" id="acceptAutoRenew"> <span id="autoRenewText"></span></label>
+          <div class="consent-box" id="autoRenewRow" hidden>
+            <div id="prepaySummary"></div>
+            <label class="checkbox-row"><input type="checkbox" id="acceptAutoRenew"> <span id="autoRenewText"></span></label>
+          </div>
+          <label class="checkbox-row" id="newsletterRow"><input type="checkbox" id="joinNewsletter"> <span>Email me about new flavors and market days (about once a month). Unsubscribe anytime.</span></label>
 
           <div id="paymentArea"></div>
           <div class="form-msg" id="checkoutMsg" role="alert"></div>
@@ -318,6 +323,10 @@
       <div class="footer-head">Contact</div>
       <p><a href="mailto:hello@wisegranolagoods.com">hello@wisegranolagoods.com</a><br>San Diego, California</p>
     </div>
+    <div class="footer-manage">
+      <div class="footer-head">Wise Members</div>
+      <p><a href="/manage">Manage or cancel your membership</a></p>
+    </div>
   </div>
   <div class="wrap copyline">© <span id="year"></span> Wise Granola Goods. All rights reserved.</div>
 </footer>
@@ -339,6 +348,5 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/js/preorder-addon.js" defer></script>
 </body>
 </html>

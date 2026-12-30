@@ -309,7 +309,7 @@ function render(newIds = new Set()) {
             <td>${esc(m.box)}${m.price ? ` · ${money(m.price)}` : ''} ${m.delivery === 'ship' ? '<span class="tag ship">Ship</span>' : ''}<br><span class="muted">${esc(m.frequency)}</span>
               ${(m.boxItems || []).length ? `<div class="muted">${m.boxItems.map((i) => `${i.qty} × ${esc(i.size)} ${esc(i.name)}`).join(', ')}</div>` : ''}
               ${m.shipTo ? `<div class="ship-to">Ship to: ${esc(m.shipTo)}</div>` : ''}</td>
-            <td><span class="tag state">${esc((m.status || '').toLowerCase())}</span><br><span class="muted">Started ${esc(m.startDate || '')}</span></td>
+            <td><span class="tag state">${esc(m.canceledDate ? 'cancelled' : m.prepaid ? 'prepaid' : (m.status || '').toLowerCase())}</span><br><span class="muted">${m.canceledDate ? `Ends ${esc(m.canceledDate)}` : m.prepaid ? `Boxes from ${esc(m.scheduleStart || '')} · charges from ${esc(m.startDate || '')}` : `Started ${esc(m.startDate || '')}`}</span></td>
             <td class="muted">${esc(m.details)}</td>
           </tr>`).join('')}
       </tbody>
@@ -371,6 +371,18 @@ $('#placedFilter').addEventListener('change', () => {
 });
 $('#marketFilter').addEventListener('change', () => render());
 $('#orders').addEventListener('click', onOrderAction);
+$('#nlDownload').addEventListener('click', async () => {
+  try {
+    const res = await fetch('/api/admin-newsletter', { headers: { 'x-admin-key': key } });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Download failed (${res.status})`);
+    const url = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'wise-granola-newsletter.csv' });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  } catch (err) {
+    toast(err.message);
+  }
+});
 $('#sortOrder').addEventListener('change', () => {
   try { sessionStorage.setItem('wgg.sort', $('#sortOrder').value); } catch { /* ignore */ }
   render();

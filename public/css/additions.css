@@ -1,0 +1,58 @@
+/* =====================================================================
+   additions.css — January 2027 update: Navore card,
+   newsletter card, membership terms box, launch note, manage page.
+   Uses the same colors as site.css. Delete a block to remove that piece.
+   ===================================================================== */
+
+/* ---------- NAVORE CARD (markets section) ---------- */
+.navore-wrap{margin-top:18px;}
+.navore-card{background:#fff; border:1.5px solid var(--sage); border-radius:var(--radius-md); padding:20px 22px; display:grid; gap:6px; box-shadow:var(--shadow-card);}
+.navore-card.soon{border-style:dashed; background:var(--bg-parchment);}
+.navore-card .market-day{font-size:0.8rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--sage-deep); font-family:'Work Sans', sans-serif; font-weight:700;}
+.navore-card .market-name{font-family:'Fraunces', serif; font-size:1.25rem; margin:0;}
+.navore-card p{margin:0; color:var(--text-dark-dim); font-size:0.94rem; max-width:70ch;}
+.navore-card .btn{justify-self:start; margin-top:6px;}
+
+/* ---------- LAUNCH NOTE (first batch) ---------- */
+.launch-note{background:var(--honey); color:var(--text-dark); text-align:center; font-size:0.88rem; font-weight:600; padding:7px 16px;}
+
+/* ---------- MEMBERSHIP TERMS BOX (checkout) ---------- */
+.consent-box{border:1.5px solid var(--honey-deep); background:#FFF8EA; border-radius:9px; padding:12px 14px; margin:12px 0;}
+.consent-box .checkbox-row{margin:0; font-size:0.92rem; line-height:1.5;}
+.consent-box strong{font-weight:700;}
+.prepay-line{display:flex; justify-content:space-between; gap:10px; font-size:0.92rem; padding:4px 0;}
+.prepay-line.total{font-weight:700; border-top:1px solid var(--line); margin-top:6px; padding-top:10px;}
+.receipt-terms{font-size:0.86rem; color:var(--text-dark-dim); background:var(--bg-parchment); border-radius:7px; padding:10px 12px; margin-top:10px;}
+
+/* ---------- NEWSLETTER ---------- */
+.nl-card{position:fixed; right:20px; bottom:20px; z-index:70; width:min(360px, calc(100% - 32px)); background:var(--bg-dark); color:var(--text-light); border-radius:var(--radius-md); padding:20px 20px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.25); transform:translateY(20px); opacity:0; transition:transform .25s ease, opacity .25s ease;}
+.nl-card.show{transform:translateY(0); opacity:1;}
+.nl-card h2{font-size:1.3rem; padding-right:24px; color:var(--text-light);}
+.nl-card p{margin:8px 0 12px; color:var(--text-light-dim); font-size:0.92rem;}
+.nl-close{position:absolute; top:10px; right:10px; background:none; border:none; color:var(--text-light-dim); font-size:1.05rem; cursor:pointer; padding:4px 8px;}
+.nl-form{display:flex; gap:8px;}
+.nl-form input[type="email"]{flex:1; min-width:0; padding:10px 12px; border-radius:7px; border:1px solid rgba(247,241,228,0.25); background:#fff; color:var(--text-dark); font-size:0.92rem;}
+.nl-form .btn{padding:10px 14px; font-size:0.9rem;}
+.nl-card .nl-no{color:var(--text-light-dim); margin-top:10px;}
+.nl-msg{margin:8px 0 0; font-size:0.86rem; color:var(--honey); min-height:1em;}
+.nl-hp{position:absolute; left:-9999px; width:1px; height:1px; opacity:0;}
+.nl-inline{margin-top:16px; text-align:center; background:var(--bg-parchment); border-radius:8px; padding:14px;}
+.nl-inline p{margin:0 0 10px; font-size:0.92rem;}
+@media (max-width:560px){
+  .nl-card{right:16px; bottom:16px;}
+  .nl-form{flex-direction:column;}
+}
+
+/* ---------- MANAGE MEMBERSHIP PAGE ---------- */
+.manage-main{padding:44px 28px 80px; max-width:640px;}
+.manage-main h1{font-size:clamp(1.8rem, 3vw, 2.3rem); margin-bottom:22px;}
+.manage-card{background:#fff; border:1px solid var(--line); border-radius:var(--radius-md); padding:22px; margin-bottom:16px; box-shadow:var(--shadow-card);}
+.manage-card p{margin:6px 0;}
+.manage-card h2{font-size:1.3rem;}
+.manage-card .btn{margin-top:12px;}
+.manage-row{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+.manage-help{color:var(--text-dark-dim); font-size:0.9rem;}
+.manage-page .tag{display:inline-block; font-size:0.75rem; font-weight:700; border-radius:999px; padding:3px 10px; background:var(--bg-parchment-soft); color:var(--sage-deep); border:1px solid var(--sage);}
+.manage-page .muted{color:var(--text-dark-dim);}
+.form-msg.ok{background:#EEF3E4; border-color:var(--sage);}
+.footer-manage a{color:var(--text-light);}

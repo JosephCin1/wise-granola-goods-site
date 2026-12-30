@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:;">
+<title>Manage your membership — Wise Granola Goods</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<script type="module" src="/js/manage.js"></script>
+</head>
+<body class="manage-page">
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="/" class="brand">Wise Granola Goods</a>
+  </div>
+</nav>
+
+<main class="wrap manage-main">
+  <h1>Manage your membership</h1>
+
+  <form id="linkForm" class="manage-card" novalidate>
+    <p>Enter the email you joined with. We'll email you a link to see or cancel your membership.</p>
+    <div class="field"><label for="mEmail">Email</label><input id="mEmail" type="email" autocomplete="email" required></div>
+    <button class="btn btn-primary btn-wide" id="linkBtn">Email me a link</button>
+    <p class="form-msg" id="linkMsg" role="status"></p>
+  </form>
+
+  <section id="memberships" hidden>
+    <div id="memberList"></div>
+    <p class="form-msg" id="manageMsg" role="status"></p>
+  </section>
+
+  <p class="manage-help" id="manageHelp"></p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

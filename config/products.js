@@ -8,19 +8,22 @@
 
 // online: true  -> can be bought on the website
 // online: false -> market only (glass jars and refills, to avoid mistakes)
+// Standard prices (January 2027): 6.2 oz $8, 12 oz $16, 8 oz jar $12 / refill $10,
+// 15 oz jar $23 / refill $20. Members get CLUB_DISCOUNT_PERCENT off every box.
 export const SIZES = {
   bag6:     { label: '6.2 oz bag',               oz: 6.2, price: 800,  online: true,  container: 'bag' },
-  bag8:     { label: '8 oz bag',                 oz: 8,   price: 1200, online: true,  container: 'bag' },
-  bag12:    { label: '12 oz bag',                oz: 12,  price: 1700, online: true,  container: 'bag' },
-  bag15:    { label: '15 oz bag',                oz: 15,  price: 2000, online: true,  container: 'bag' },
-  jar8:     { label: '8 oz glass jar',           oz: 8,   price: 1300, online: false, container: 'jar' },
-  refill8:  { label: '8 oz refill (bring your jar)',  oz: 8,  price: 1100, online: false, container: 'refill' },
-  jar15:    { label: '15 oz glass jar',          oz: 15,  price: 2200, online: false, container: 'jar' },
-  refill15: { label: '15 oz refill (bring your jar)', oz: 15, price: 1900, online: false, container: 'refill' },
-  jar32:    { label: '32 oz glass jar',          oz: 32,  price: 4500, online: false, container: 'jar' }
+  bag12:    { label: '12 oz bag',                oz: 12,  price: 1600, online: true,  container: 'bag' },
+  jar8:     { label: '8 oz glass jar',           oz: 8,   price: 1200, online: false, container: 'jar' },
+  refill8:  { label: '8 oz refill (bring your jar)',  oz: 8,  price: 1000, online: false, container: 'refill' },
+  jar15:    { label: '15 oz glass jar',          oz: 15,  price: 2300, online: false, container: 'jar' },
+  refill15: { label: '15 oz refill (bring your jar)', oz: 15, price: 2000, online: false, container: 'refill' },
+  jar32:    { label: '32 oz glass jar',          oz: 32,  price: 4500, online: false, container: 'jar' },
+  // Gold Dust only (granola crumbs) — not a granola size.
+  bag8:     { label: '8 oz bag',                 oz: 8,   price: 700,  online: true,  container: 'bag' }
 };
 
-const ALL_SIZES = Object.keys(SIZES);
+// Sizes every granola flavor comes in (Gold Dust has its own list).
+const ALL_SIZES = ['bag6', 'bag12', 'jar8', 'refill8', 'jar15', 'refill15', 'jar32'];
 
 // subscriberOnly: true -> shown locked in the shop; can be chosen inside a Wise Member box.
 // boxEligible: false   -> can't be part of a Wise Member box (one-time add-on only).
@@ -76,12 +79,14 @@ export const ITEMS = [
 export const CLUB_DISCOUNT_PERCENT = 15;
 
 // regular = bags bought one at a time, discount = the percent of that, price = what the box costs.
+// Boxes are built from the online bag sizes (6.2 oz and 12 oz). To give one box
+// a different discount, add  percent: 20  to its line.
 export const CLUB_TIERS = [
-  { id: 'two-flavor', name: 'Two-Flavor', contents: { bag8: 2 } },
-  { id: 'combo',      name: 'Combo',      contents: { bag8: 1, bag12: 1 } },
+  { id: 'two-flavor', name: 'Two-Flavor', contents: { bag6: 2 } },
+  { id: 'combo',      name: 'Combo',      contents: { bag6: 1, bag12: 1 } },
   { id: 'duo',        name: 'Duo',        contents: { bag12: 2 } },
-  { id: 'family',     name: 'Family',     contents: { bag15: 3 } },
-  { id: 'pantry',     name: 'Pantry',     contents: { bag15: 4 }, percent: 20 }
+  { id: 'family',     name: 'Family',     contents: { bag12: 3 } },
+  { id: 'pantry',     name: 'Pantry',     contents: { bag12: 4 } }
 ].map((t) => ({ ...t, percent: t.percent ?? CLUB_DISCOUNT_PERCENT }));
 
 // Fills in regular / discount / price from the current bag prices and percents.
