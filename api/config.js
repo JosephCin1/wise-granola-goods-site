@@ -2,7 +2,7 @@
 // Never includes the access token.
 import { withErrors } from '../lib/http.js';
 import { SIZES, ITEMS, CLUB_TIERS, FREQUENCIES } from '../config/products.js';
-import { MARKETS, BUSINESS, FEATURES, SHIPPING } from '../config/business.js';
+import { MARKETS, BUSINESS, FEATURES, SHIPPING, LAUNCH, MEMBERSHIP, NEWSLETTER, NAVORE } from '../config/business.js';
 import { loadSquareIds, squareEnv, squareFetch, plansMatchPrices } from '../lib/square.js';
 import { getClosures } from '../lib/closures.js';
 
@@ -66,6 +66,10 @@ async function handler(req, res) {
     items: ITEMS,
     tiers: CLUB_TIERS,
     frequencies: FREQUENCIES,
+    launch: LAUNCH,
+    membership: MEMBERSHIP,
+    newsletter: { enabled: NEWSLETTER.enabled, scrollPercent: NEWSLETTER.scrollPercent, title: NEWSLETTER.title, text: NEWSLETTER.text },
+    navore: NAVORE,
     closures: closures.map(({ date, market, reason }) => ({ date, market, reason })),
     images
   });

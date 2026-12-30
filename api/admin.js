@@ -117,6 +117,9 @@ async function handler(req, res) {
         delivery: ship ? 'ship' : 'pickup',
         shipTo: ship ? addressText({ line1: a.address_line_1, line2: a.address_line_2, city: a.locality, state: a.administrative_district_level_1, zip: a.postal_code }) : '',
         startDate: s.start_date,
+        // Boxes start on the first box's Monday; Square's charges start later for prepaid members.
+        scheduleStart: (rec && rec.firstBoxMonday) || s.start_date,
+        prepaid: s.status === 'PENDING' && Boolean(rec && rec.prepaidBoxes),
         canceledDate: s.canceled_date || null,
         chargedThrough: s.charged_through_date || null,
         details: c.note || ''
@@ -134,7 +137,7 @@ async function handler(req, res) {
   const clubBoxes = [];
   for (const mem of members) {
     if (!['ACTIVE', 'PENDING', 'CANCELED'].includes(mem.status)) continue;
-    for (const billed of billingDays(mem, addDays(thisMonday, -7), addDays(thisMonday, 27))) {
+    for (const billed of billingDays({ ...mem, startDate: mem.scheduleStart }, addDays(thisMonday, -7), addDays(thisMonday, 27))) {
       const date = boxDay(billed, mem.delivery, mem.marketId);
       const market = mem.delivery === 'ship' ? null : MARKETS.find((m) => m.id === mem.marketId) || MARKETS[0];
       clubBoxes.push({

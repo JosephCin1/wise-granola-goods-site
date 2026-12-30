@@ -77,6 +77,49 @@ export const CLOSED_DATES = [
   { date: '2027-01-01', market: 'all', reason: "New Year's Day" }
 ];
 
+// ---------------------------------------------------------------------
+// FIRST BATCH — customers can't pick any week before this Monday's deadline.
+// Set firstBatchMonday to '' once you're past it. note: '' hides the banner.
+// ---------------------------------------------------------------------
+export const LAUNCH = {
+  firstBatchMonday: '2027-01-18',
+  note: 'Our first batch of 2027: order by Mon, Jan 18 for pickup Jan 21–22 or shipping Jan 21'
+};
+
+// ---------------------------------------------------------------------
+// WISE MEMBERS — new members prepay their first months (a minimum purchase),
+// then the box renews automatically until they cancel online at /manage.
+// ---------------------------------------------------------------------
+export const MEMBERSHIP = {
+  minCommitMonths: 2,
+  prepayBoxes: { biweekly: 4, monthly: 2 },   // boxes charged at checkout = 2 months
+  termsVersion: '2027-01',                    // change when you change the wording
+  manageUrl: '/manage'
+};
+
+// ---------------------------------------------------------------------
+// NEWSLETTER — card after scrolling, checkout box, thank-you button.
+// saveToSquare also puts signups in a Square customer group.
+// ---------------------------------------------------------------------
+export const NEWSLETTER = {
+  enabled: true,
+  scrollPercent: 50,
+  title: "Be first to taste what's next.",
+  text: 'New gourmet flavors, market days and member perks, about once a month.',
+  saveToSquare: true,
+  squareGroupName: 'Newsletter'
+};
+
+// ---------------------------------------------------------------------
+// NAVORE MARKET — status 'coming_soon' or 'live' (live needs url). enabled:false hides it.
+// ---------------------------------------------------------------------
+export const NAVORE = {
+  enabled: true,
+  status: 'coming_soon',
+  url: '',
+  hubNote: 'the Mission Valley YMCA on Sundays, 12–4 PM'
+};
+
 // Turn features on/off without touching code.
 export const FEATURES = {
   payInPerson: true,       // allow "Pay in person at pickup" for one-time pickup orders
